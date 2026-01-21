@@ -1,22 +1,474 @@
-* {
-   margin: 0;
-   border: 0;
-   padding: 0;
+/* CSS Variables */
+:root {
+    --bg-dark: #1a1a2e;
+    --bg-panel: #16213e;
+    --bg-input: #0f0f23;
+    --text-primary: #e8e8e8;
+    --text-secondary: #a0a0a0;
+    --accent: #4a9fff;
+    --accent-hover: #6ab0ff;
+    --border: #2a2a4a;
+    --success: #4ade80;
+    --warning: #fbbf24;
+    --error: #f87171;
+
+    /* GB Colors */
+    --gb-lightest: #9bbc0f;
+    --gb-light: #8bac0f;
+    --gb-dark: #306230;
+    --gb-darkest: #0f380f;
+}
+
+/* Reset */
+*, *::before, *::after {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+html, body {
+    height: 100%;
+    overflow: hidden;
 }
 
 body {
-   overflow: hidden;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: var(--bg-dark);
+    color: var(--text-primary);
+    font-size: 14px;
 }
 
-#editor {
-   position: absolute;
+/* App Layout */
+.app {
+    display: flex;
+    flex-direction: column;
+    height: 100vh;
+}
 
-   left: 50%;
-   transform: translate(-50%);
+/* Header */
+.header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 8px 16px;
+    background: var(--bg-panel);
+    border-bottom: 1px solid var(--border);
+}
 
-   width: auto;
-   height: 100vh;
+.header h1 {
+    font-size: 18px;
+    font-weight: 600;
+    color: var(--accent);
+}
 
-   image-rendering: pixelated;
-   background: grey;
+.header-controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+/* Buttons */
+button {
+    padding: 6px 12px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+    transition: all 0.2s;
+}
+
+button:hover {
+    background: var(--border);
+    border-color: var(--accent);
+}
+
+button:active {
+    transform: scale(0.98);
+}
+
+button.active {
+    background: var(--accent);
+    color: #000;
+    border-color: var(--accent);
+}
+
+/* Inputs */
+input[type="number"],
+input[type="text"],
+select {
+    padding: 6px 10px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    color: var(--text-primary);
+    border-radius: 4px;
+    font-size: 13px;
+}
+
+input[type="number"] {
+    width: 60px;
+}
+
+input[type="color"] {
+    width: 50px;
+    height: 30px;
+    padding: 0;
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+select {
+    min-width: 100px;
+}
+
+/* Main Content */
+.main-content {
+    display: flex;
+    flex: 1;
+    overflow: hidden;
+}
+
+/* Panels */
+.panel {
+    background: var(--bg-panel);
+    border-right: 1px solid var(--border);
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+}
+
+.panel h2 {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--accent);
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--border);
+}
+
+/* Tile Editor Panel */
+.tile-editor-panel {
+    width: 220px;
+    min-width: 220px;
+}
+
+.tile-editor-container {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+}
+
+#tile-editor {
+    border: 2px solid var(--border);
+    image-rendering: pixelated;
+    cursor: crosshair;
+    background: var(--gb-darkest);
+}
+
+.tile-info {
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+.tile-tools,
+.tile-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.tool-btn {
+    flex: 1;
+    min-width: 60px;
+    font-size: 11px;
+    padding: 4px 6px;
+}
+
+/* Tilemap Panel */
+.tilemap-panel {
+    flex: 1;
+    min-width: 300px;
+}
+
+.tilemap-controls {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+}
+
+.tilemap-controls label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+}
+
+.checkbox-label {
+    cursor: pointer;
+}
+
+.tilemap-container {
+    flex: 1;
+    overflow: auto;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    display: flex;
+    align-items: flex-start;
+    justify-content: flex-start;
+    padding: 8px;
+}
+
+#tilemap-editor {
+    image-rendering: pixelated;
+    cursor: crosshair;
+}
+
+.tilemap-tools {
+    display: flex;
+    gap: 4px;
+    flex-wrap: wrap;
+}
+
+/* Right Panel */
+.right-panel {
+    width: 260px;
+    min-width: 260px;
+    border-right: none;
+}
+
+/* Tile Bank */
+.tile-bank-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.tile-bank-controls {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.tile-bank-controls button {
+    font-size: 11px;
+    padding: 4px 8px;
+}
+
+.tile-count {
+    font-size: 11px;
+    color: var(--text-secondary);
+    margin-left: auto;
+}
+
+.tile-bank-container {
+    max-height: 200px;
+    overflow-y: auto;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: 4px;
+    padding: 4px;
+}
+
+#tile-bank {
+    image-rendering: pixelated;
+    cursor: pointer;
+}
+
+/* Palette Section */
+.palette-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.palette-selector {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+}
+
+.palette-selector select {
+    flex: 1;
+}
+
+.palette-selector button {
+    padding: 4px 8px;
+    font-size: 14px;
+}
+
+.color-picker-section {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.palette-colors {
+    display: flex;
+    gap: 4px;
+}
+
+.palette-color {
+    width: 48px;
+    height: 48px;
+    border: 2px solid var(--border);
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+}
+
+.palette-color:hover {
+    transform: scale(1.05);
+}
+
+.palette-color.selected {
+    border-color: var(--accent);
+    box-shadow: 0 0 8px var(--accent);
+}
+
+.color-editor {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.color-editor label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+}
+
+.color-presets {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.preset-btn {
+    font-size: 10px;
+    padding: 4px 6px;
+}
+
+/* Status Bar */
+.status-bar {
+    display: flex;
+    gap: 24px;
+    padding: 6px 16px;
+    background: var(--bg-panel);
+    border-top: 1px solid var(--border);
+    font-size: 12px;
+    color: var(--text-secondary);
+}
+
+/* Modal */
+.modal {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+}
+
+.modal.hidden {
+    display: none;
+}
+
+.modal-content {
+    background: var(--bg-panel);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 20px;
+    min-width: 300px;
+    max-width: 400px;
+}
+
+.modal-content h2 {
+    margin-bottom: 16px;
+    color: var(--accent);
+}
+
+.export-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+}
+
+.export-options label {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 4px;
+    transition: background 0.2s;
+}
+
+.export-options label:hover {
+    background: var(--bg-input);
+}
+
+.modal-buttons {
+    display: flex;
+    gap: 8px;
+    justify-content: flex-end;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+}
+
+::-webkit-scrollbar-track {
+    background: var(--bg-input);
+}
+
+::-webkit-scrollbar-thumb {
+    background: var(--border);
+    border-radius: 4px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+    background: var(--accent);
+}
+
+/* Canvas Hover Effects */
+#tile-editor:hover,
+#tilemap-editor:hover,
+#tile-bank:hover {
+    border-color: var(--accent);
+}
+
+/* Responsive adjustments */
+@media (max-width: 900px) {
+    .main-content {
+        flex-direction: column;
+    }
+
+    .panel {
+        width: 100% !important;
+        min-width: auto !important;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+    }
+
+    .tilemap-container {
+        max-height: 300px;
+    }
+
+    .tile-bank-container {
+        max-height: 120px;
+    }
 }

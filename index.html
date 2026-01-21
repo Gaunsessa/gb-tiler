@@ -1,14 +1,163 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-   <meta charset="UTF-8">
-   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-   <title>gb-tiler</title>
-
-   <link rel="stylesheet" href="style.css">
-   <script type="text/javascript" src="editor.js" defer></script>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>GB Tiler - GameBoy Tilemap Editor</title>
+    <link rel="stylesheet" href="style.css">
 </head>
 <body>
-   <canvas id="editor" width="256px" height="256px"></canvas>
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <h1>GB Tiler</h1>
+            <div class="header-controls">
+                <select id="mode-select">
+                    <option value="gb">GameBoy (DMG)</option>
+                    <option value="gbc">GameBoy Color</option>
+                </select>
+                <button id="btn-new" title="New Project">New</button>
+                <button id="btn-save" title="Save Project">Save</button>
+                <button id="btn-load" title="Load Project">Load</button>
+                <button id="btn-export" title="Export">Export</button>
+                <input type="file" id="file-input" accept=".json" style="display: none;">
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Left Panel: Tile Editor -->
+            <section class="panel tile-editor-panel">
+                <h2>Tile Editor</h2>
+                <div class="tile-editor-container">
+                    <canvas id="tile-editor" width="128" height="128"></canvas>
+                    <div class="tile-info">
+                        <span>Tile: <span id="current-tile-index">0</span></span>
+                    </div>
+                </div>
+                <div class="tile-tools">
+                    <button id="tool-pencil" class="tool-btn active" title="Pencil">✏️ Pencil</button>
+                    <button id="tool-fill" class="tool-btn" title="Fill">🪣 Fill</button>
+                    <button id="tool-clear" class="tool-btn" title="Clear Tile">🗑️ Clear</button>
+                </div>
+                <div class="tile-actions">
+                    <button id="btn-flip-h" title="Flip Horizontal">↔️ Flip H</button>
+                    <button id="btn-flip-v" title="Flip Vertical">↕️ Flip V</button>
+                    <button id="btn-rotate" title="Rotate 90°">🔄 Rotate</button>
+                </div>
+            </section>
+
+            <!-- Center Panel: Tilemap Editor -->
+            <section class="panel tilemap-panel">
+                <h2>Tilemap</h2>
+                <div class="tilemap-controls">
+                    <label>
+                        Width: <input type="number" id="map-width" value="20" min="1" max="64">
+                    </label>
+                    <label>
+                        Height: <input type="number" id="map-height" value="18" min="1" max="64">
+                    </label>
+                    <button id="btn-resize-map">Resize</button>
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="show-grid" checked> Grid
+                    </label>
+                </div>
+                <div class="tilemap-container">
+                    <canvas id="tilemap-editor"></canvas>
+                </div>
+                <div class="tilemap-tools">
+                    <button id="map-tool-place" class="tool-btn active" title="Place Tile">📍 Place</button>
+                    <button id="map-tool-erase" class="tool-btn" title="Erase">🧹 Erase</button>
+                    <button id="map-tool-pick" class="tool-btn" title="Pick Tile">👆 Pick</button>
+                    <button id="btn-clear-map" class="tool-btn" title="Clear Map">🗑️ Clear Map</button>
+                </div>
+            </section>
+
+            <!-- Right Panel: Tiles & Palettes -->
+            <section class="panel right-panel">
+                <!-- Tile Bank -->
+                <div class="tile-bank-section">
+                    <h2>Tile Bank</h2>
+                    <div class="tile-bank-controls">
+                        <button id="btn-add-tile" title="Add New Tile">+ Add Tile</button>
+                        <button id="btn-delete-tile" title="Delete Current Tile">- Delete</button>
+                        <span class="tile-count">Tiles: <span id="tile-count">1</span></span>
+                    </div>
+                    <div class="tile-bank-container">
+                        <canvas id="tile-bank"></canvas>
+                    </div>
+                </div>
+
+                <!-- Palette Section -->
+                <div class="palette-section">
+                    <h2>Palettes</h2>
+                    <div class="palette-selector">
+                        <label>
+                            Palette:
+                            <select id="palette-select"></select>
+                        </label>
+                        <button id="btn-add-palette" title="Add Palette">+</button>
+                        <button id="btn-delete-palette" title="Delete Palette">-</button>
+                    </div>
+                    <div class="color-picker-section">
+                        <div class="palette-colors" id="palette-colors"></div>
+                        <div class="color-editor" id="color-editor">
+                            <label>
+                                Edit Color:
+                                <input type="color" id="color-input" value="#9bbc0f">
+                            </label>
+                            <div class="color-presets">
+                                <button class="preset-btn" data-preset="gb-green">GB Green</button>
+                                <button class="preset-btn" data-preset="gb-grey">GB Grey</button>
+                                <button class="preset-btn" data-preset="gb-pocket">GB Pocket</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <!-- Status Bar -->
+        <footer class="status-bar">
+            <span id="status-pos">Position: 0, 0</span>
+            <span id="status-mode">Mode: GameBoy (DMG)</span>
+            <span id="status-info"></span>
+        </footer>
+    </div>
+
+    <!-- Export Modal -->
+    <div id="export-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2>Export Options</h2>
+            <div class="export-options">
+                <label>
+                    <input type="radio" name="export-format" value="json" checked>
+                    JSON (Project File)
+                </label>
+                <label>
+                    <input type="radio" name="export-format" value="c-array">
+                    C Array (Tiles + Map)
+                </label>
+                <label>
+                    <input type="radio" name="export-format" value="asm">
+                    Assembly (RGBDS)
+                </label>
+                <label>
+                    <input type="radio" name="export-format" value="png-tiles">
+                    PNG (Tileset)
+                </label>
+                <label>
+                    <input type="radio" name="export-format" value="png-map">
+                    PNG (Full Map)
+                </label>
+            </div>
+            <div class="modal-buttons">
+                <button id="btn-export-confirm">Export</button>
+                <button id="btn-export-cancel">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="editor.js" type="module"></script>
 </body>
 </html>
